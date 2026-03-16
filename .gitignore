@@ -1,0 +1,64 @@
+# Python
+backend/call_part_classifier/
+backend/Audio/
+node_modules/
+__pycache__/
+
+**pycache**/
+*.pyc
+*.pyo
+*.pyd
+.env
+venv/
+
+# Flask
+
+instance/
+
+# Node
+
+node_modules/
+dist/
+.vite/
+
+# Logs
+
+*.log
+
+# OS
+
+.DS_Store
+Thumbs.db
+
+# IDE
+
+.vscode/
+.idea/
+
+# Audio files
+
+backend/Audio/
+
+# Ignore AI models
+*.pkl
+*.h5
+*.pt
+*.joblib
+
+# Ignore virtual environment
+venv/
+env/
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore node modules
+node_modules/
+
+# Ignore build files
+dist/
+build/
+
+# Ignore environment variables
+.env

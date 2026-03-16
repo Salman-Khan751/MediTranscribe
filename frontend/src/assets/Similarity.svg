@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" role="img" aria-labelledby="title">
+  <title id="title">Similarity icon</title>
+  <!-- left circle -->
+  <circle cx="8.5" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+  <!-- right circle -->
+  <circle cx="15.5" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+  <!-- overlap area hint (subtle filled shape) -->
+  <path d="M11 8.8c1.2 0 2.2 1 2.2 2.2s-1 2.2-2.2 2.2-2.2-1-2.2-2.2S9.8 8.8 11 8.8z" fill="currentColor" fill-opacity="0.08" stroke="none"></path>
+  <!-- equals sign inside overlap -->
+  <rect x="8.9" y="10.2" width="4.2" height="0.6" rx="0.3" fill="currentColor"></rect>
+  <rect x="8.9" y="12.2" width="4.2" height="0.6" rx="0.3" fill="currentColor"></rect>
+</svg>

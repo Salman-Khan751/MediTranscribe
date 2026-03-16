@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+* {
+  font-family: Outfit;
+}
+body {
+  @apply bg-[#f2f3ffb4]; 
+}
+
+.active hr {
+  @apply block;
+}
+
+::-webkit-scrollbar {
+  @apply hidden;
+}
+
+
+@media (max-width:740px) {
+  .active p {
+    @apply text-white bg-primary;
+  }
+}
+
+@theme {
+  --color-primary: #199A8E;
+  --color-dark: #19468E;
+  --grid-template-columns-auto: repeat(auto-fill, minmax(200px, 1fr));
+}

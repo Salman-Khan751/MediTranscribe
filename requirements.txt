@@ -1,0 +1,9 @@
+Flask
+flask-cors
+mysql-connector-python
+numpy
+nltk
+transformers
+torch
+openai-whisper
+word2number

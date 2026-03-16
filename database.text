@@ -1,0 +1,275 @@
+-- ==========================================
+-- Drop and Create Database
+-- ==========================================
+DROP DATABASE IF EXISTS Meditranscribe;
+CREATE DATABASE Meditranscribe;
+USE Meditranscribe;
+
+-- ==========================================
+-- Users Table
+-- ==========================================
+CREATE TABLE User (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(255) NOT NULL,
+    profession VARCHAR(250), -- 'doctor', 'patient', 'nurse', 'receptionist', etc.
+    email VARCHAR(255) NOT NULL UNIQUE,
+    phone_number VARCHAR(20), -- Phone number    
+    gender ENUM('Male', 'Female', 'Other'), -- Gender options
+    age VARCHAR(20),
+    password_hash VARCHAR(255) NOT NULL,
+    salt VARCHAR(64) NOT NULL,
+    picture_path LONGTEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+-- ==========================================
+-- Doctor Table (inherits from User)
+-- ==========================================
+CREATE TABLE Doctor (
+    id INT PRIMARY KEY,  -- Same as User.id
+    specialization VARCHAR(250) NOT NULL, -- e.g., 'Cardiology', 'Pediatrics'
+    year_of_experience INT, -- Number of years of practice
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id) REFERENCES User(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+);
+-- ==========================================
+-- Password Reset Table
+-- ==========================================
+CREATE TABLE PasswordReset (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(255) NOT NULL,
+    otp_hash VARCHAR(255) NOT NULL,
+    otp_salt VARCHAR(64) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX (email),
+    INDEX (expires_at),
+    FOREIGN KEY (email) REFERENCES User(email) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+);
+
+-- ==========================================
+-- Appointment Table
+-- ==========================================
+	CREATE TABLE Appointment (
+		id INT AUTO_INCREMENT PRIMARY KEY,
+		patient_id INT NOT NULL,
+		doctor_id INT NOT NULL,	
+		mr_no VARCHAR(50) NOT NULL,  -- 👈 Added MR_No field
+		time TIME NOT NULL,          -- Appointment time
+		date DATE NOT NULL,          -- Appointment date
+		status VARCHAR(20) DEFAULT 'pending', -- 'pending', 'active', 'Complete', 'canceled'
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		
+		FOREIGN KEY (patient_id) REFERENCES User(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE,
+		FOREIGN KEY (doctor_id) REFERENCES User(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE
+	);
+    select * from Appointment;
+-- ==========================================
+-- Vital Signs Table
+-- ==========================================
+	CREATE TABLE Vital (
+		id INT AUTO_INCREMENT PRIMARY KEY,
+		appointment_id INT NOT NULL,
+		nurse_id INT NOT NULL,
+		BP_systolic INT,
+		BP_diastolic INT,
+		weight FLOAT,
+		temperature FLOAT,
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		
+		FOREIGN KEY (appointment_id) REFERENCES Appointment(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE,
+		FOREIGN KEY (nurse_id) REFERENCES User(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE
+	);
+-- ==========================================
+-- Prescription Table
+-- ==========================================
+CREATE TABLE Prescription (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    med TEXT NOT NULL,
+    strength TEXT,
+    frequency TEXT,
+    dosage_instructions TEXT,
+    duration int,
+    rx int,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (appointment_id) REFERENCES Appointment(id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+select * from Prescription;
+	-- ==========================================
+	-- Recommended Test Table
+	-- ==========================================
+	CREATE TABLE RecommendedTest (
+		id INT AUTO_INCREMENT PRIMARY KEY,
+		appointment_id INT NOT NULL,         -- Link to appointment
+		patient_id INT NOT NULL,             -- Link to patient
+		receptionist_id INT NOT NULL,    
+		test_name VARCHAR(150) NOT NULL,     -- e.g., "CBC", "LFT" 			
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		
+		FOREIGN KEY (appointment_id) REFERENCES Appointment(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE,
+		FOREIGN KEY (patient_id) REFERENCES User(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE,
+		FOREIGN KEY (receptionist_id) REFERENCES User(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE        
+	);
+
+	-- ==========================================
+	-- Test Parameter Table
+	-- ==========================================
+	CREATE TABLE TestParameter (
+		id INT AUTO_INCREMENT PRIMARY KEY,
+		recommended_test_id INT NOT NULL,      -- Link to the recommended test
+		parameter_name VARCHAR(100) NOT NULL,  -- e.g., "Hemoglobin"
+		value VARCHAR(50),                     -- e.g., "13.5"
+		unit VARCHAR(20),                      -- e.g., "g/dL"
+		reference_range VARCHAR(50),           -- e.g., "12–16 g/dL"
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+		
+		FOREIGN KEY (recommended_test_id) REFERENCES RecommendedTest(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE
+	);
+
+-- ==========================================
+-- Audio Table
+-- ==========================================
+CREATE TABLE Audio (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    file_path LONGTEXT NOT NULL, -- Path or URL to audio file
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    FOREIGN KEY (appointment_id) REFERENCES Appointment(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+);
+-- ==========================================
+-- Transcription_Text Table
+-- ==========================================
+
+CREATE TABLE Transcription_Text (
+		id INT AUTO_INCREMENT PRIMARY KEY,
+		appointment_id INT NOT NULL,
+		audio_id INT, -- link to audio
+		Transcription TEXT,
+		created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+	   
+		FOREIGN KEY (appointment_id) REFERENCES Appointment(id) 
+			ON DELETE CASCADE 
+			ON UPDATE CASCADE,
+		FOREIGN KEY (audio_id) REFERENCES Audio(id) 
+			ON DELETE SET NULL 
+			ON UPDATE CASCADE    
+	);
+
+-- ==========================================
+-- Transcription Table
+-- ==========================================
+CREATE TABLE Transcription (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT NOT NULL,
+    recommended_test LONGTEXT,
+    diagnostics LONGTEXT,
+    clinical_notes LONGTEXT,
+    cpt LONGTEXT,
+    history LONGTEXT,
+    status_recommended_test int,
+    status_cpt int,
+    status_clinical_notes int,
+    status_diagnostics int,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (appointment_id) REFERENCES Appointment(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE,
+
+    FOREIGN KEY (Text_id) REFERENCES Transcription_Text(id) 
+        ON DELETE SET NULL 
+        ON UPDATE CASCADE
+);
+-- ==========================================
+-- Transcribed Symptoms Table
+-- ==========================================
+CREATE  TABLE Symptoms	 (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    transcription_id INT,
+    symptom_description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+   
+    FOREIGN KEY (transcription_id) REFERENCES Transcription(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+);
+
+-- ==========================================
+-- Edit Table
+-- ==========================================
+CREATE TABLE Edit (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    Section VARCHAR(100) NOT NULL, 
+    sentence_count INT DEFAULT 0,
+    count INT DEFAULT 0,
+    Doctor_count INT DEFAULT 0,
+    last_doc_Id INT NULL,
+    Average FLOAT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_section (Section)
+);
+
+-- Rating table
+CREATE TABLE Rating (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    Sections VARCHAR(100) NOT NULL, 
+    Rating INT DEFAULT 0,    
+    Doctor_rate INT DEFAULT 0,    
+    Average FLOAT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_section (Sections)
+);
+
+show tables;
+
+select * from Edit;
+select * from Rating;	
+select * from user;
+select * from doctor;
+select * from Appointment;
+select * from audio;
+select * from Transcription_text;
+select * from Prescription;
+select * from Prescription ;
+select * from Prescription where appointment_id=86;
+select * from Transcription;
+alter table Transcription  add column status_diagnostics int;
+alter table Transcription  add column status_clinical_notes int;
+alter table Transcription  add column status_cpt int;
+select * from Transcription;
+
+select * from Symptom;
+select * from RecommendedTest where patient_id=29;
+
+
+
+
